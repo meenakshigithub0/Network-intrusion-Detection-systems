@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Intrusion Detection System (NIDS)</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <h1>Network Intrusion Detection System</h1>
+                    <p class="subtitle">Real-time Educational Simulation</p>
+                </div>
+                <div class="system-status">
+                    <span class="status-indicator active"></span>
+                    <span class="status-text">System Active</span>
+                    <span class="last-update" id="lastUpdate">Last updated: --:--:--</span>
+                    <button class="download-btn" id="downloadReport" title="Download Report">
+                        <i class="fas fa-download"></i> Download Report
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="nav-tabs">
+            <button class="tab-button active" data-tab="dashboard">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </button>
+            <button class="tab-button" data-tab="threats">
+                <i class="fas fa-exclamation-triangle"></i> Threats
+            </button>
+            <button class="tab-button" data-tab="packets">
+                <i class="fas fa-wifi"></i> Network Packets
+            </button>
+            <button class="tab-button" data-tab="education">
+                <i class="fas fa-book"></i> How It Works
+            </button>
+            <button class="tab-button" data-tab="statistics">
+                <i class="fas fa-analytics"></i> Statistics
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- Dashboard Tab -->
+            <div class="tab-content active" id="dashboard-tab">
+                <div class="dashboard-grid">
+                    <!-- Stats Cards -->
+                    <div class="stats-section">
+                        <div class="stat-card">
+                            <div class="stat-icon packets">
+                                <i class="fas fa-cube"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalPackets">0</h3>
+                                <p>Total Packets</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon threats">
+                                <i class="fas fa-virus"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalThreats">0</h3>
+                                <p>Threats Detected</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon rate">
+                                <i class="fas fa-percentage"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="threatRate">0%</h3>
+                                <p>Threat Rate</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon normal">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="normalTraffic">0</h3>
+                                <p>Normal Traffic</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Severity Distribution -->
+                    <div class="chart-section">
+                        <h3>Threat Severity Distribution</h3>
+                        <div class="severity-bars">
+                            <div class="severity-item">
+                                <div class="severity-label">Critical</div>
+                                <div class="severity-bar critical">
+                                    <div class="severity-fill" id="criticalFill" style="width: 0%"></div>
+                                </div>
+                                <div class="severity-count" id="criticalCount">0</div>
+                            </div>
+                            <div class="severity-item">
+                                <div class="severity-label">High</div>
+                                <div class="severity-bar high">
+                                    <div class="severity-fill" id="highFill" style="width: 0%"></div>
+                                </div>
+                                <div class="severity-count" id="highCount">0</div>
+                            </div>
+                            <div class="severity-item">
+                                <div class="severity-label">Medium</div>
+                                <div class="severity-bar medium">
+                                    <div class="severity-fill" id="mediumFill" style="width: 0%"></div>
+                                </div>
+                                <div class="severity-count" id="mediumCount">0</div>
+                            </div>
+                            <div class="severity-item">
+                                <div class="severity-label">Low</div>
+                                <div class="severity-bar low">
+                                    <div class="severity-fill" id="lowFill" style="width: 0%"></div>
+                                </div>
+                                <div class="severity-count" id="lowCount">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Packets Stream -->
+                    <div class="live-stream-section">
+                        <h3><i class="fas fa-stream"></i> Live Packet Stream</h3>
+                        <div class="packet-stream" id="packetStream">
+                            <div class="empty-state">Waiting for packets...</div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Threats -->
+                    <div class="threats-section">
+                        <h3><i class="fas fa-bolt"></i> Recent Threats Detected</h3>
+                        <div class="threats-list" id="recentThreats">
+                            <div class="empty-state">No threats detected yet</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Threats Tab -->
+            <div class="tab-content" id="threats-tab">
+                <div class="threats-detailed">
+                    <h2>Detailed Threat Analysis</h2>
+                    <div class="threat-filters">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="critical">Critical</button>
+                        <button class="filter-btn" data-filter="high">High</button>
+                        <button class="filter-btn" data-filter="medium">Medium</button>
+                        <button class="filter-btn" data-filter="low">Low</button>
+                    </div>
+                    <div class="threat-table-container">
+                        <table class="threat-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Threat Type</th>
+                                    <th>Severity</th>
+                                    <th>Source IP</th>
+                                    <th>Dest IP</th>
+                                    <th>Port</th>
+                                    <th>Detection Method</th>
+                                    <th>Confidence</th>
+                                </tr>
+                            </thead>
+                            <tbody id="threatTableBody">
+                                <tr class="empty-row">
+                                    <td colspan="8" style="text-align: center; padding: 20px;">
+                                        No threats detected yet
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Packets Tab -->
+            <div class="tab-content" id="packets-tab">
+                <div class="packets-detailed">
+                    <h2>Network Packet Analysis</h2>
+                    <div class="packet-filters">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="normal">Normal</button>
+                        <button class="filter-btn" data-filter="malicious">Malicious</button>
+                    </div>
+                    <div class="packet-table-container">
+                        <table class="packet-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Source IP</th>
+                                    <th>Dest IP</th>
+                                    <th>Protocol</th>
+                                    <th>Port</th>
+                                    <th>Size (bytes)</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="packetTableBody">
+                                <tr class="empty-row">
+                                    <td colspan="7" style="text-align: center; padding: 20px;">
+                                        No packets received yet
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Education Tab -->
+            <div class="tab-content" id="education-tab">
+                <div class="education-section">
+                    <h2>How Network Intrusion Detection System Works</h2>
+                    
+                    <!-- NIDS Overview -->
+                    <div class="edu-card">
+                        <h3><i class="fas fa-book-open"></i> What is NIDS?</h3>
+                        <p>A <strong>Network Intrusion Detection System (NIDS)</strong> is a security tool that monitors network traffic in real-time to detect and identify suspicious patterns that may indicate a security breach or attack.</p>
+                        <div class="key-points">
+                            <h4>Key Characteristics:</h4>
+                            <ul>
+                                <li><strong>Passive Monitoring:</strong> Monitors network without interfering with traffic flow</li>
+                                <li><strong>Real-time Detection:</strong> Analyzes packets immediately upon receipt</li>
+                                <li><strong>Pattern Recognition:</strong> Uses signatures and anomaly detection to identify threats</li>
+                                <li><strong>Alert Generation:</strong> Notifies administrators of detected intrusions</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- IDS Components -->
+                    <div class="edu-card">
+                        <h3><i class="fas fa-cogs"></i> NIDS Components</h3>
+                        <div class="components-grid">
+                            <div class="component">
+                                <div class="component-icon"><i class="fas fa-wifi"></i></div>
+                                <h4>Packet Sniffer</h4>
+                                <p>Captures network packets from the network interface card (NIC)</p>
+                            </div>
+                            <div class="component">
+                                <div class="component-icon"><i class="fas fa-cogs"></i></div>
+                                <h4>Preprocessor</h4>
+                                <p>Normalizes and reassembles packets for consistent analysis</p>
+                            </div>
+                            <div class="component">
+                                <div class="component-icon"><i class="fas fa-search"></i></div>
+                                <h4>Detection Engine</h4>
+                                <p>Compares packets against attack signatures and anomaly rules</p>
+                            </div>
+                            <div class="component">
+                                <div class="component-icon"><i class="fas fa-bell"></i></div>
+                                <h4>Alert System</h4>
+                                <p>Generates alerts and notifications for detected threats</p>
+                            </div>
+                            <div class="component">
+                                <div class="component-icon"><i class="fas fa-database"></i></div>
+                                <h4>Logging Module</h4>
+                                <p>Records all network events and security incidents</p>
+                            </div>
+                            <div class="component">
+                                <div class="component-icon"><i class="fas fa-chart-pie"></i></div>
+                                <h4>Analysis Engine</h4>
+                                <p>Provides statistical analysis and threat reports</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detection Methods -->
+                    <div class="edu-card">
+                        <h3><i class="fas fa-microscope"></i> Detection Methods</h3>
+                        <div class="detection-methods" id="detectionMethods">
+                            <p>Loading detection methods...</p>
+                        </div>
+                    </div>
+
+                    <!-- How NIDS Works - Workflow -->
+                    <div class="edu-card">
+                        <h3><i class="fas fa-stream"></i> NIDS Workflow</h3>
+                        <div class="workflow-steps">
+                            <div class="step">
+                                <div class="step-number">1</div>
+                                <div class="step-content">
+                                    <h4>Packet Capture</h4>
+                                    <p>Network interface continuously monitors incoming and outgoing traffic</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">2</div>
+                                <div class="step-content">
+                                    <h4>Packet Storage</h4>
+                                    <p>Captured packets are stored in memory buffer for processing</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">3</div>
+                                <div class="step-content">
+                                    <h4>Preprocessing</h4>
+                                    <p>Packets are normalized, reassembled, and decoded</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">4</div>
+                                <div class="step-content">
+                                    <h4>Pattern Matching</h4>
+                                    <p>Packets are compared against known attack signatures</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">5</div>
+                                <div class="step-content">
+                                    <h4>Anomaly Analysis</h4>
+                                    <p>Behavioral deviations from normal patterns are identified</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">6</div>
+                                <div class="step-content">
+                                    <h4>Alert Generation</h4>
+                                    <p>Confirmed threats trigger alerts and notifications</p>
+                                </div>
+                            </div>
+                            <div class="step">
+                                <div class="step-number">7</div>
+                                <div class="step-content">
+                                    <h4>Logging & Analysis</h4>
+                                    <p>All events are recorded for audit and forensic analysis</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Attack Types -->
+                    <div class="edu-card">
+                        <h3><i class="fas fa-virus"></i> Common Attack Types Detected</h3>
+                        <div class="attack-types-list" id="attackTypesList">
+                            <p>Loading attack types...</p>
+                        </div>
+                    </div>
+
+                    <!-- Advantages & Limitations -->
+                    <div class="edu-card">
+                        <div class="advantages-limitations">
+                            <div class="advantages">
+                                <h4><i class="fas fa-check-circle"></i> Advantages</h4>
+                                <ul>
+                                    <li>Real-time detection and alerting capabilities</li>
+                                    <li>Network-wide visibility without host installation</li>
+                                    <li>Non-intrusive passive monitoring</li>
+                                    <li>Protocol-independent threat detection</li>
+                                    <li>Cost-effective security solution</li>
+                                    <li>Detects attacks across all systems simultaneously</li>
+                                </ul>
+                            </div>
+                            <div class="limitations">
+                                <h4><i class="fas fa-times-circle"></i> Limitations</h4>
+                                <ul>
+                                    <li>Cannot see encrypted traffic content</li>
+                                    <li>Performance degrades on high-traffic networks</li>
+                                    <li>High false positive rates possible</li>
+                                    <li>Cannot prevent attacks, only detect them</li>
+                                    <li>Requires skilled personnel for configuration</li>
+                                    <li>Cannot detect application-layer attacks effectively</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Tab -->
+            <div class="tab-content" id="statistics-tab">
+                <div class="statistics-section">
+                    <h2>Network & Threat Intelligence</h2>
+                    <div class="stats-grid">
+                        <div class="stats-card">
+                            <h3>Analysis Overview</h3>
+                            <div class="stat-display">
+                                <div class="stat-row">
+                                    <span class="stat-label">Total Packets Analyzed:</span>
+                                    <span class="stat-value" id="statsAnalyzed">0</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-label">Threats Identified:</span>
+                                    <span class="stat-value" id="statsIdentified">0</span>
+                                </div>
+                                <div class="stat-row">
+                                    <span class="stat-label">Detection Rate:</span>
+                                    <span class="stat-value" id="statsRate">0%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="stats-card">
+                            <h3>Threat Breakdown</h3>
+                            <div class="threat-breakdown" id="threatBreakdown">
+                                <p>No threats detected yet</p>
+                            </div>
+                        </div>
+
+                        <div class="stats-card">
+                            <h3>Detection Methods Efficiency</h3>
+                            <div class="detection-efficiency" id="detectionEfficiency">
+                                <p>No data available</p>
+                            </div>
+                        </div>
+
+                        <div class="stats-card">
+                            <h3>Severity Breakdown</h3>
+                            <div class="severity-breakdown">
+                                <div class="severity-stat critical">
+                                    <span class="severity-label">Critical:</span>
+                                    <span class="severity-stat-value" id="sevCritical">0</span>
+                                </div>
+                                <div class="severity-stat high">
+                                    <span class="severity-label">High:</span>
+                                    <span class="severity-stat-value" id="sevHigh">0</span>
+                                </div>
+                                <div class="severity-stat medium">
+                                    <span class="severity-label">Medium:</span>
+                                    <span class="severity-stat-value" id="sevMedium">0</span>
+                                </div>
+                                <div class="severity-stat low">
+                                    <span class="severity-label">Low:</span>
+                                    <span class="severity-stat-value" id="sevLow">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
